@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shopping Cart</title>
+  <style>
+    body { font-family: Arial; background:white; padding:30px; }
+    .container { display:flex; gap:20px; }
+    .card { background:white; padding:15px; border-radius:8px; width:300px; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
+    button { background:#007bff; color:white; border:none; padding:6px 10px; border-radius:5px; cursor:pointer; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { padding:8px; text-align:left; border-bottom:1px solid white; }
+  </style>
+</head>
+<body>
+  <h1>Shopping Cart Functionality</h1>
+  <div class="container">
+    <div class="card" id="products"></div>
+    <div class="card">
+      <h3>Cart</h3>
+      <div id="cart"></div>
+      <p><strong>Total:</strong> ₹<span id="total">0</span></p>
+    </div>
+  </div>
+  <script>
+    const products = [
+      { id: 1, name: "Laptop", price: 50000 },
+      { id: 2, name: "Mouse", price: 500 },
+      { id: 3, name: "Keyboard", price: 1200 }
+    ];
+    const cart = {};
+    function renderProducts() {
+      const prodDiv = document.getElementById("products");
+      prodDiv.innerHTML = "<h3>Products</h3>";
+      products.forEach(p => {
+        const div = document.createElement("div");
+        div.innerHTML = `${p.name} - Rs${p.price} <button onclick="addToCart(${p.id})">Add to Cart</button>`;
+        prodDiv.appendChild(div);
+      });
+    }
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      if (!cart[id]) cart[id] = { ...product, qty: 1 };
+      else cart[id].qty++;
+      renderCart();
+    }
+    function renderCart() {
+      const cartDiv = document.getElementById("cart");
+      cartDiv.innerHTML = "";
+      let total = 0;
+      for (let key in cart) {
+        const item = cart[key];
+        const itemTotal = item.price * item.qty;
+        total += itemTotal;
+        cartDiv.innerHTML += `
+          ${item.name} (Rs${item.price}) x 
+          <input type="number" min="1" value="${item.qty}" onchange="updateQty(${item.id}, this.value)"> 
+          = Rs${itemTotal}
+          <button onclick="removeItem(${item.id})">Remove</button><br>
+        `;
+      }
+      document.getElementById("total").innerText = total;
+      if (total === 0) cartDiv.innerHTML = "Cart is empty.";
+    }
+    function updateQty(id, val) {
+      cart[id].qty = parseInt(val);
+      renderCart();
+    }
+    function removeItem(id) {
+      delete cart[id];
+      renderCart();
+    }
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
